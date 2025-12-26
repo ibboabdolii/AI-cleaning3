@@ -1,0 +1,1495 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CleanAI - AI-Powered Cleaning Platform</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        * { font-family: 'Hanken Grotesk', sans-serif; margin: 0; padding: 0; box-sizing: border-box; }
+        body { background: #282828; color: #ffffff; }
+        .glass-card { background: rgba(10,10,10,0.4); border: 1px solid rgba(255,255,255,0.10); backdrop-filter: blur(12px); border-radius: 0; }
+        .header-bar { background: #2c2c2e; border-bottom: 1px solid rgba(255,255,255,0.08); }
+        .surface-card { background: #363636; border: 1px solid rgba(255,255,255,0.08); border-radius: 0; }
+        .text-muted { color: #B6B6C1; }
+        .btn-primary { background: #ffffff; color: #282828; border: none; transition: all 0.2s ease; border-radius: 0; min-height: 44px; }
+        .btn-primary:hover { opacity: 0.9; }
+        .btn-primary:disabled { opacity: 0.5; cursor: not-allowed; }
+        .btn-secondary { background: transparent; color: #ffffff; border: 1px solid rgba(255,255,255,0.2); transition: all 0.2s ease; border-radius: 0; min-height: 44px; }
+        .btn-secondary:hover { border-color: rgba(255,255,255,0.4); background: rgba(255,255,255,0.05); }
+        .nav-active { color: #ffffff; border-bottom: 1px solid #ffffff; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+        .animate { animation: fadeIn 0.4s ease-out; }
+        .minimal-icon { stroke-width: 1; }
+        .modal { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.8); z-index: 60; align-items: center; justify-content: center; }
+        .modal.active { display: flex; }
+        .error-text { color: #ff6b6b; font-size: 0.875rem; margin-top: 0.25rem; }
+        .success-text { color: #51cf66; font-size: 0.875rem; margin-top: 0.25rem; }
+        .faq-item.open .faq-answer { display: block; }
+        .faq-answer { display: none; }
+        .confirm-card { background: #363636; border: 1px solid rgba(255,255,255,0.1); padding: 1.5rem; margin: 1rem 0; }
+        .typing-indicator { display: inline-flex; gap: 4px; padding: 8px 0; }
+        .typing-dot { width: 8px; height: 8px; border-radius: 50%; background: #B6B6C1; animation: typing 1.4s infinite; }
+        .typing-dot:nth-child(2) { animation-delay: 0.2s; }
+        .typing-dot:nth-child(3) { animation-delay: 0.4s; }
+        @keyframes typing { 0%, 60%, 100% { opacity: 0.3; } 30% { opacity: 1; } }
+    </style>
+</head>
+<body>
+
+    <!-- Language Selection Gate -->
+    <div id="langGate" class="fixed inset-0 bg-[#282828] flex items-center justify-center z-50" role="dialog" aria-labelledby="langGateTitle" aria-modal="true">
+        <div class="text-center animate px-8">
+            <div class="w-16 h-16 bg-white flex items-center justify-center mx-auto mb-6 text-3xl" aria-hidden="true">🏠</div>
+            <h1 id="langGateTitle" class="text-5xl font-light text-white mb-2">CleanAI</h1>
+            <p id="langGateSubtitle" class="text-lg text-muted mb-8">Select your language</p>
+            
+            <div class="grid grid-cols-2 gap-6 max-w-md mx-auto mb-8" role="group" aria-label="Language selection">
+                <button onclick="selectLanguage('en')" class="glass-card p-8 hover:bg-[rgba(255,255,255,0.05)] transition" aria-label="Select English">
+                    <div class="text-4xl mb-3" aria-hidden="true">🇬🇧</div><div class="text-lg font-light text-white">English</div>
+                </button>
+                <button onclick="selectLanguage('de')" class="glass-card p-8 hover:bg-[rgba(255,255,255,0.05)] transition" aria-label="Select Deutsch">
+                    <div class="text-4xl mb-3" aria-hidden="true">🇩🇪</div><div class="text-lg font-light text-white">Deutsch</div>
+                </button>
+                <button onclick="selectLanguage('sv')" class="glass-card p-8 hover:bg-[rgba(255,255,255,0.05)] transition" aria-label="Select Svenska">
+                    <div class="text-4xl mb-3" aria-hidden="true">🇸🇪</div><div class="text-lg font-light text-white">Svenska</div>
+                </button>
+                <button onclick="selectLanguage('es')" class="glass-card p-8 hover:bg-[rgba(255,255,255,0.05)] transition" aria-label="Select Español">
+                    <div class="text-4xl mb-3" aria-hidden="true">🇪🇸</div><div class="text-lg font-light text-white">Español</div>
+                </button>
+            </div>
+            
+            <div class="flex items-center justify-center gap-2 text-sm">
+                <input type="checkbox" id="rememberLang" checked class="w-4 h-4 accent-white cursor-pointer">
+                <label for="rememberLang" id="rememberLangLabel" class="text-muted cursor-pointer select-none">Remember my choice</label>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Site -->
+    <div id="site" class="hidden min-h-screen">
+        <nav class="header-bar sticky top-0 z-40 backdrop-blur-xl">
+            <div class="max-w-7xl mx-auto px-6 py-4 flex justify-between items-center">
+                <div class="flex items-center gap-3">
+                    <div class="w-8 h-8 bg-white flex items-center justify-center text-[#282828] font-bold text-sm" aria-hidden="true">C</div>
+                    <span class="text-lg font-medium text-white">CleanAI</span>
+                </div>
+                <div class="hidden md:flex items-center gap-8">
+                    <button onclick="navigate('home')" class="text-muted hover:text-white font-light text-sm transition pb-1" id="navHome">Home</button>
+                    <button onclick="navigate('pricing')" class="text-muted hover:text-white font-light text-sm transition pb-1" id="navPricing">Pricing</button>
+                    <button onclick="navigate('features')" class="text-muted hover:text-white font-light text-sm transition pb-1" id="navFeatures">Features</button>
+                    <button onclick="changeLanguage()" class="text-muted hover:text-white font-light text-sm transition" id="navChangeLang" title="Change language">🌐</button>
+                    <button onclick="openDemoModal()" class="btn-primary px-5 py-2 text-sm font-medium" id="navCTA">Request Demo</button>
+                </div>
+                <div class="md:hidden flex items-center gap-4">
+                    <button onclick="changeLanguage()" class="text-muted hover:text-white text-sm" title="Change language">🌐</button>
+                    <button onclick="openDemoModal()" class="btn-primary px-4 py-2 text-sm font-medium" id="navCTAMobile">Demo</button>
+                </div>
+            </div>
+        </nav>
+        <div id="content"></div>
+        
+        <!-- Footer -->
+        <footer class="header-bar mt-20">
+            <div class="max-w-7xl mx-auto px-6 py-12">
+                <div class="grid grid-cols-1 md:grid-cols-4 gap-8 mb-8">
+                    <div>
+                        <div class="flex items-center gap-3 mb-4">
+                            <div class="w-8 h-8 bg-white flex items-center justify-center text-[#282828] font-bold text-sm" aria-hidden="true">C</div>
+                            <span class="text-lg font-medium text-white">CleanAI</span>
+                        </div>
+                        <p class="text-sm text-muted font-light" id="footerTagline">AI-powered cleaning management</p>
+                    </div>
+                    <div>
+                        <h3 class="text-sm font-medium text-white mb-4" id="footerProduct">Product</h3>
+                        <ul class="space-y-2">
+                            <li><button onclick="navigate('features')" class="text-sm text-muted hover:text-white transition" id="footerFeatures">Features</button></li>
+                            <li><button onclick="navigate('pricing')" class="text-sm text-muted hover:text-white transition" id="footerPricing">Pricing</button></li>
+                        </ul>
+                    </div>
+                    <div>
+                        <h3 class="text-sm font-medium text-white mb-4" id="footerCompany">Company</h3>
+                        <ul class="space-y-2">
+                            <li><a href="#" class="text-sm text-muted hover:text-white transition" id="footerAbout">About</a></li>
+                            <li><a href="#" class="text-sm text-muted hover:text-white transition" id="footerSecurity">Security</a></li>
+                        </ul>
+                    </div>
+                    <div>
+                        <h3 class="text-sm font-medium text-white mb-4" id="footerLegal">Legal</h3>
+                        <ul class="space-y-2">
+                            <li><a href="#" class="text-sm text-muted hover:text-white transition" id="footerPrivacy">Privacy</a></li>
+                            <li><a href="#" class="text-sm text-muted hover:text-white transition" id="footerTerms">Terms</a></li>
+                            <li><a href="#" class="text-sm text-muted hover:text-white transition" id="footerImprint">Imprint</a></li>
+                            <li><button onclick="changeLanguage()" class="text-sm text-muted hover:text-white transition" id="footerChangeLang">Change Language</button></li>
+                        </ul>
+                    </div>
+                </div>
+                <div class="border-t border-white/10 pt-8">
+                    <p class="text-sm text-muted text-center" id="footerCopyright">© 2025 CleanAI. All rights reserved.</p>
+                </div>
+            </div>
+        </footer>
+    </div>
+
+    <!-- Request Demo Modal -->
+    <div id="demoModal" class="modal" role="dialog" aria-labelledby="demoModalTitle" aria-modal="true">
+        <div class="glass-card p-8 max-w-lg w-full mx-4 max-h-[90vh] overflow-auto">
+            <div class="flex justify-between items-center mb-6">
+                <h2 id="demoModalTitle" class="text-2xl font-light text-white">Request Demo</h2>
+                <button onclick="closeDemoModal()" class="text-white hover:text-muted text-2xl transition" aria-label="Close modal">×</button>
+            </div>
+            <form id="demoForm" onsubmit="submitDemo(event)">
+                <div class="space-y-4">
+                    <div>
+                        <label for="demoName" class="block text-sm font-light text-white mb-2" id="demoNameLabel">Name *</label>
+                        <input type="text" id="demoName" required class="w-full bg-[#363636] border border-white/10 text-white text-sm px-4 py-2.5 outline-none focus:border-white/20 transition placeholder:text-[#B6B6C1]">
+                        <div id="demoNameError" class="error-text" role="alert"></div>
+                    </div>
+                    <div>
+                        <label for="demoEmail" class="block text-sm font-light text-white mb-2" id="demoEmailLabel">Email *</label>
+                        <input type="email" id="demoEmail" required class="w-full bg-[#363636] border border-white/10 text-white text-sm px-4 py-2.5 outline-none focus:border-white/20 transition placeholder:text-[#B6B6C1]">
+                        <div id="demoEmailError" class="error-text" role="alert"></div>
+                    </div>
+                    <div>
+                        <label for="demoCompany" class="block text-sm font-light text-white mb-2" id="demoCompanyLabel">Company *</label>
+                        <input type="text" id="demoCompany" required class="w-full bg-[#363636] border border-white/10 text-white text-sm px-4 py-2.5 outline-none focus:border-white/20 transition placeholder:text-[#B6B6C1]">
+                        <div id="demoCompanyError" class="error-text" role="alert"></div>
+                    </div>
+                    <div>
+                        <label for="demoPhone" class="block text-sm font-light text-white mb-2" id="demoPhoneLabel">Phone</label>
+                        <input type="tel" id="demoPhone" class="w-full bg-[#363636] border border-white/10 text-white text-sm px-4 py-2.5 outline-none focus:border-white/20 transition placeholder:text-[#B6B6C1]">
+                    </div>
+                    <div>
+                        <label for="demoMessage" class="block text-sm font-light text-white mb-2" id="demoMessageLabel">Message</label>
+                        <textarea id="demoMessage" rows="4" class="w-full bg-[#363636] border border-white/10 text-white text-sm px-4 py-2.5 outline-none focus:border-white/20 transition placeholder:text-[#B6B6C1]"></textarea>
+                    </div>
+                    <div id="demoSuccess" class="success-text hidden" role="alert"></div>
+                    <button type="submit" class="btn-primary w-full px-4 py-2.5 text-sm font-medium" id="demoSubmit">Submit Request</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- AI Chat Widget -->
+    <button onclick="aiToggle()" id="aiFab" class="fixed bottom-6 right-6 z-50 w-14 h-14 bg-white text-[#282828] flex items-center justify-center text-2xl hover:opacity-90 transition shadow-lg" aria-label="Toggle AI assistant" title="AI Assistant">
+        💬
+    </button>
+
+    <div id="ai" class="hidden fixed bottom-24 right-6 z-50 w-96 max-w-[calc(100vw-3rem)] glass-card shadow-2xl">
+        <div class="header-bar p-4 flex justify-between items-center">
+            <div class="flex items-center gap-2">
+                <div class="w-8 h-8 bg-white/10 flex items-center justify-center text-white text-xs" aria-hidden="true">AI</div>
+                <span class="text-sm font-medium text-white" id="aiTitle">AI Assistant</span>
+            </div>
+            <div class="flex items-center gap-2">
+                <button onclick="aiReset()" class="text-white/60 hover:text-white text-sm transition" title="New chat" id="aiResetBtn">🔄</button>
+                <button onclick="aiToggle()" class="text-white/60 hover:text-white text-xl transition" aria-label="Close AI assistant">×</button>
+            </div>
+        </div>
+        
+        <div id="msgs" class="p-4 h-96 overflow-y-auto space-y-4 bg-[#282828]"></div>
+        
+        <div id="quick" class="p-3 flex flex-wrap gap-2 bg-[#2c2c2e] border-t border-white/10"></div>
+        
+        <div class="p-4 bg-[#2c2c2e] border-t border-white/10">
+            <div class="flex gap-2">
+                <input type="text" id="inp" placeholder="Type a message..." class="flex-1 bg-[#363636] border border-white/10 text-white text-sm px-4 py-2.5 outline-none focus:border-white/20 transition placeholder:text-[#B6B6C1]" onkeypress="if(event.key==='Enter')send()">
+                <button onclick="send()" id="sendBtn" class="btn-primary px-4 py-2.5 text-sm font-medium" aria-label="Send message">Send</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ========== TRANSLATIONS ==========
+        const T = {
+            en: {
+                langGateTitle: 'CleanAI',
+                langGateSubtitle: 'Select your language',
+                rememberLangLabel: 'Remember my choice',
+                navHome: 'Home',
+                navPricing: 'Pricing',
+                navFeatures: 'Features',
+                navCTA: 'Request Demo',
+                navCTAMobile: 'Demo',
+                navChangeLang: 'Change Language',
+                heroTitle: 'AI-Powered Cleaning Management',
+                heroSubtitle: 'Transform your cleaning operations with intelligent automation, real-time tracking, and data-driven insights.',
+                heroCTA: 'Request Demo',
+                heroSecondary: 'Learn More',
+                featuresTitle: 'Powerful Features',
+                featuresSubtitle: 'Everything you need to manage your cleaning operations efficiently',
+                feature1Title: 'Smart Scheduling',
+                feature1Desc: 'AI-optimized scheduling that adapts to your needs',
+                feature2Title: 'Real-time Tracking',
+                feature2Desc: 'Monitor all cleaning activities in real-time',
+                feature3Title: 'Quality Control',
+                feature3Desc: 'Automated quality checks and reporting',
+                feature4Title: 'Analytics Dashboard',
+                feature4Desc: 'Data-driven insights for better decisions',
+                pricingTitle: 'Simple, Transparent Pricing',
+                pricingSubtitle: 'Choose the plan that fits your needs',
+                starterTitle: 'Starter',
+                starterPrice: '49',
+                starterPer: 'per month',
+                starterDesc: 'Perfect for small teams',
+                starterCTA: 'Get Started',
+                proTitle: 'Professional',
+                proPrice: '149',
+                proPer: 'per month',
+                proDesc: 'For growing businesses',
+                proCTA: 'Get Started',
+                enterpriseTitle: 'Enterprise',
+                enterprisePrice: 'Custom',
+                enterprisePer: 'pricing',
+                enterpriseDesc: 'For large organizations',
+                enterpriseCTA: 'Contact Sales',
+                feature1: 'Basic scheduling',
+                feature2: 'Up to 10 users',
+                feature3: 'Email support',
+                feature4: 'Mobile app access',
+                proFeature1: 'Advanced scheduling',
+                proFeature2: 'Up to 50 users',
+                proFeature3: 'Priority support',
+                proFeature4: 'Analytics dashboard',
+                proFeature5: 'API access',
+                enterpriseFeature1: 'Custom scheduling',
+                enterpriseFeature2: 'Unlimited users',
+                enterpriseFeature3: '24/7 support',
+                enterpriseFeature4: 'Advanced analytics',
+                enterpriseFeature5: 'Custom integrations',
+                enterpriseFeature6: 'Dedicated account manager',
+                faqTitle: 'Frequently Asked Questions',
+                faqQ1: 'How does the free trial work?',
+                faqA1: 'You get 14 days of full access to all features. No credit card required.',
+                faqQ2: 'Can I change my plan later?',
+                faqA2: 'Yes, you can upgrade or downgrade at any time.',
+                faqQ3: 'What payment methods do you accept?',
+                faqA3: 'We accept all major credit cards and bank transfers.',
+                faqQ4: 'Is my data secure?',
+                faqA4: 'Yes, we use enterprise-grade security and encryption.',
+                ctaTitle: 'Ready to Get Started?',
+                ctaSubtitle: 'Join thousands of companies already using CleanAI',
+                ctaCTA: 'Request Demo',
+                footerTagline: 'AI-powered cleaning management',
+                footerProduct: 'Product',
+                footerFeatures: 'Features',
+                footerPricing: 'Pricing',
+                footerCompany: 'Company',
+                footerAbout: 'About',
+                footerSecurity: 'Security',
+                footerLegal: 'Legal',
+                footerPrivacy: 'Privacy',
+                footerTerms: 'Terms',
+                footerImprint: 'Imprint',
+                footerChangeLang: 'Change Language',
+                footerCopyright: '© 2025 CleanAI. All rights reserved.',
+                demoModalTitle: 'Request Demo',
+                demoNameLabel: 'Name *',
+                demoEmailLabel: 'Email *',
+                demoCompanyLabel: 'Company *',
+                demoPhoneLabel: 'Phone',
+                demoMessageLabel: 'Message',
+                demoSubmit: 'Submit Request',
+                demoSuccess: 'Thank you! We will contact you soon.',
+                aiTitle: 'AI Assistant',
+                aiWelcome: 'Hi! How can I help you today?',
+                aiError: 'Sorry, something went wrong. Please try again.',
+                aiResetConfirm: 'Start new conversation?'
+            },
+            de: {
+                langGateTitle: 'CleanAI',
+                langGateSubtitle: 'Wählen Sie Ihre Sprache',
+                rememberLangLabel: 'Auswahl merken',
+                navHome: 'Startseite',
+                navPricing: 'Preise',
+                navFeatures: 'Funktionen',
+                navCTA: 'Demo anfordern',
+                navCTAMobile: 'Demo',
+                navChangeLang: 'Sprache ändern',
+                heroTitle: 'KI-gestützte Reinigungsverwaltung',
+                heroSubtitle: 'Transformieren Sie Ihre Reinigungsabläufe mit intelligenter Automatisierung, Echtzeit-Tracking und datengesteuerten Einblicken.',
+                heroCTA: 'Demo anfordern',
+                heroSecondary: 'Mehr erfahren',
+                featuresTitle: 'Leistungsstarke Funktionen',
+                featuresSubtitle: 'Alles, was Sie für eine effiziente Reinigungsverwaltung benötigen',
+                feature1Title: 'Intelligente Planung',
+                feature1Desc: 'KI-optimierte Planung, die sich Ihren Bedürfnissen anpasst',
+                feature2Title: 'Echtzeit-Tracking',
+                feature2Desc: 'Überwachen Sie alle Reinigungsaktivitäten in Echtzeit',
+                feature3Title: 'Qualitätskontrolle',
+                feature3Desc: 'Automatisierte Qualitätsprüfungen und Berichterstattung',
+                feature4Title: 'Analytics Dashboard',
+                feature4Desc: 'Datengesteuerte Einblicke für bessere Entscheidungen',
+                pricingTitle: 'Einfache, transparente Preise',
+                pricingSubtitle: 'Wählen Sie den Plan, der zu Ihnen passt',
+                starterTitle: 'Starter',
+                starterPrice: '49',
+                starterPer: 'pro Monat',
+                starterDesc: 'Perfekt für kleine Teams',
+                starterCTA: 'Jetzt starten',
+                proTitle: 'Professional',
+                proPrice: '149',
+                proPer: 'pro Monat',
+                proDesc: 'Für wachsende Unternehmen',
+                proCTA: 'Jetzt starten',
+                enterpriseTitle: 'Enterprise',
+                enterprisePrice: 'Individuell',
+                enterprisePer: 'Preisgestaltung',
+                enterpriseDesc: 'Für große Organisationen',
+                enterpriseCTA: 'Vertrieb kontaktieren',
+                feature1: 'Basis-Planung',
+                feature2: 'Bis zu 10 Benutzer',
+                feature3: 'E-Mail-Support',
+                feature4: 'Mobile App-Zugang',
+                proFeature1: 'Erweiterte Planung',
+                proFeature2: 'Bis zu 50 Benutzer',
+                proFeature3: 'Prioritäts-Support',
+                proFeature4: 'Analytics Dashboard',
+                proFeature5: 'API-Zugang',
+                enterpriseFeature1: 'Individuelle Planung',
+                enterpriseFeature2: 'Unbegrenzte Benutzer',
+                enterpriseFeature3: '24/7 Support',
+                enterpriseFeature4: 'Erweiterte Analytics',
+                enterpriseFeature5: 'Individuelle Integrationen',
+                enterpriseFeature6: 'Persönlicher Account Manager',
+                faqTitle: 'Häufig gestellte Fragen',
+                faqQ1: 'Wie funktioniert die kostenlose Testversion?',
+                faqA1: 'Sie erhalten 14 Tage vollen Zugriff auf alle Funktionen. Keine Kreditkarte erforderlich.',
+                faqQ2: 'Kann ich meinen Plan später ändern?',
+                faqA2: 'Ja, Sie können jederzeit upgraden oder downgraden.',
+                faqQ3: 'Welche Zahlungsmethoden akzeptieren Sie?',
+                faqA3: 'Wir akzeptieren alle gängigen Kreditkarten und Banküberweisungen.',
+                faqQ4: 'Sind meine Daten sicher?',
+                faqA4: 'Ja, wir verwenden Sicherheit und Verschlüsselung auf Unternehmensniveau.',
+                ctaTitle: 'Bereit loszulegen?',
+                ctaSubtitle: 'Schließen Sie sich Tausenden von Unternehmen an, die bereits CleanAI verwenden',
+                ctaCTA: 'Demo anfordern',
+                footerTagline: 'KI-gestützte Reinigungsverwaltung',
+                footerProduct: 'Produkt',
+                footerFeatures: 'Funktionen',
+                footerPricing: 'Preise',
+                footerCompany: 'Unternehmen',
+                footerAbout: 'Über uns',
+                footerSecurity: 'Sicherheit',
+                footerLegal: 'Rechtliches',
+                footerPrivacy: 'Datenschutz',
+                footerTerms: 'Bedingungen',
+                footerImprint: 'Impressum',
+                footerChangeLang: 'Sprache ändern',
+                footerCopyright: '© 2025 CleanAI. Alle Rechte vorbehalten.',
+                demoModalTitle: 'Demo anfordern',
+                demoNameLabel: 'Name *',
+                demoEmailLabel: 'E-Mail *',
+                demoCompanyLabel: 'Firma *',
+                demoPhoneLabel: 'Telefon',
+                demoMessageLabel: 'Nachricht',
+                demoSubmit: 'Anfrage senden',
+                demoSuccess: 'Vielen Dank! Wir werden Sie bald kontaktieren.',
+                aiTitle: 'KI-Assistent',
+                aiWelcome: 'Hallo! Wie kann ich Ihnen heute helfen?',
+                aiError: 'Entschuldigung, etwas ist schief gelaufen. Bitte versuchen Sie es erneut.',
+                aiResetConfirm: 'Neue Konversation starten?'
+            },
+            sv: {
+                langGateTitle: 'CleanAI',
+                langGateSubtitle: 'Välj ditt språk',
+                rememberLangLabel: 'Kom ihåg mitt val',
+                navHome: 'Hem',
+                navPricing: 'Priser',
+                navFeatures: 'Funktioner',
+                navCTA: 'Begär demo',
+                navCTAMobile: 'Demo',
+                navChangeLang: 'Byt språk',
+                heroTitle: 'AI-driven städhantering',
+                heroSubtitle: 'Transformera dina städoperationer med intelligent automation, realtidsspårning och datadrivna insikter.',
+                heroCTA: 'Begär demo',
+                heroSecondary: 'Läs mer',
+                featuresTitle: 'Kraftfulla funktioner',
+                featuresSubtitle: 'Allt du behöver för att hantera dina städoperationer effektivt',
+                feature1Title: 'Smart schemaläggning',
+                feature1Desc: 'AI-optimerad schemaläggning som anpassar sig efter dina behov',
+                feature2Title: 'Realtidsspårning',
+                feature2Desc: 'Övervaka alla städaktiviteter i realtid',
+                feature3Title: 'Kvalitetskontroll',
+                feature3Desc: 'Automatiserade kvalitetskontroller och rapportering',
+                feature4Title: 'Analysinstrumentpanel',
+                feature4Desc: 'Datadrivna insikter för bättre beslut',
+                pricingTitle: 'Enkel, transparent prissättning',
+                pricingSubtitle: 'Välj planen som passar dina behov',
+                starterTitle: 'Start',
+                starterPrice: '49',
+                starterPer: 'per månad',
+                starterDesc: 'Perfekt för små team',
+                starterCTA: 'Kom igång',
+                proTitle: 'Professionell',
+                proPrice: '149',
+                proPer: 'per månad',
+                proDesc: 'För växande företag',
+                proCTA: 'Kom igång',
+                enterpriseTitle: 'Företag',
+                enterprisePrice: 'Anpassad',
+                enterprisePer: 'prissättning',
+                enterpriseDesc: 'För stora organisationer',
+                enterpriseCTA: 'Kontakta försäljning',
+                feature1: 'Grundläggande schemaläggning',
+                feature2: 'Upp till 10 användare',
+                feature3: 'E-postsupport',
+                feature4: 'Mobilappåtkomst',
+                proFeature1: 'Avancerad schemaläggning',
+                proFeature2: 'Upp till 50 användare',
+                proFeature3: 'Prioriterad support',
+                proFeature4: 'Analysinstrumentpanel',
+                proFeature5: 'API-åtkomst',
+                enterpriseFeature1: 'Anpassad schemaläggning',
+                enterpriseFeature2: 'Obegränsat antal användare',
+                enterpriseFeature3: '24/7 support',
+                enterpriseFeature4: 'Avancerad analys',
+                enterpriseFeature5: 'Anpassade integrationer',
+                enterpriseFeature6: 'Dedikerad kontoansvarig',
+                faqTitle: 'Vanliga frågor',
+                faqQ1: 'Hur fungerar den kostnadsfria provperioden?',
+                faqA1: 'Du får 14 dagars full tillgång till alla funktioner. Inget kreditkort krävs.',
+                faqQ2: 'Kan jag ändra min plan senare?',
+                faqA2: 'Ja, du kan uppgradera eller nedgradera när som helst.',
+                faqQ3: 'Vilka betalningsmetoder accepterar ni?',
+                faqA3: 'Vi accepterar alla större kreditkort och banköverföringar.',
+                faqQ4: 'Är mina data säkra?',
+                faqA4: 'Ja, vi använder säkerhet och kryptering på företagsnivå.',
+                ctaTitle: 'Redo att komma igång?',
+                ctaSubtitle: 'Gå med i tusentals företag som redan använder CleanAI',
+                ctaCTA: 'Begär demo',
+                footerTagline: 'AI-driven städhantering',
+                footerProduct: 'Produkt',
+                footerFeatures: 'Funktioner',
+                footerPricing: 'Priser',
+                footerCompany: 'Företag',
+                footerAbout: 'Om oss',
+                footerSecurity: 'Säkerhet',
+                footerLegal: 'Juridiskt',
+                footerPrivacy: 'Integritet',
+                footerTerms: 'Villkor',
+                footerImprint: 'Impressum',
+                footerChangeLang: 'Byt språk',
+                footerCopyright: '© 2025 CleanAI. Alla rättigheter förbehållna.',
+                demoModalTitle: 'Begär demo',
+                demoNameLabel: 'Namn *',
+                demoEmailLabel: 'E-post *',
+                demoCompanyLabel: 'Företag *',
+                demoPhoneLabel: 'Telefon',
+                demoMessageLabel: 'Meddelande',
+                demoSubmit: 'Skicka förfrågan',
+                demoSuccess: 'Tack! Vi kontaktar dig snart.',
+                aiTitle: 'AI-assistent',
+                aiWelcome: 'Hej! Hur kan jag hjälpa dig idag?',
+                aiError: 'Förlåt, något gick fel. Försök igen.',
+                aiResetConfirm: 'Starta ny konversation?'
+            },
+            es: {
+                langGateTitle: 'CleanAI',
+                langGateSubtitle: 'Seleccione su idioma',
+                rememberLangLabel: 'Recordar mi elección',
+                navHome: 'Inicio',
+                navPricing: 'Precios',
+                navFeatures: 'Características',
+                navCTA: 'Solicitar demo',
+                navCTAMobile: 'Demo',
+                navChangeLang: 'Cambiar idioma',
+                heroTitle: 'Gestión de limpieza impulsada por IA',
+                heroSubtitle: 'Transforme sus operaciones de limpieza con automatización inteligente, seguimiento en tiempo real e información basada en datos.',
+                heroCTA: 'Solicitar demo',
+                heroSecondary: 'Saber más',
+                featuresTitle: 'Características potentes',
+                featuresSubtitle: 'Todo lo que necesita para gestionar sus operaciones de limpieza de manera eficiente',
+                feature1Title: 'Programación inteligente',
+                feature1Desc: 'Programación optimizada por IA que se adapta a sus necesidades',
+                feature2Title: 'Seguimiento en tiempo real',
+                feature2Desc: 'Supervise todas las actividades de limpieza en tiempo real',
+                feature3Title: 'Control de calidad',
+                feature3Desc: 'Controles de calidad automatizados e informes',
+                feature4Title: 'Panel de análisis',
+                feature4Desc: 'Información basada en datos para mejores decisiones',
+                pricingTitle: 'Precios simples y transparentes',
+                pricingSubtitle: 'Elija el plan que se ajuste a sus necesidades',
+                starterTitle: 'Inicial',
+                starterPrice: '49',
+                starterPer: 'por mes',
+                starterDesc: 'Perfecto para equipos pequeños',
+                starterCTA: 'Comenzar',
+                proTitle: 'Profesional',
+                proPrice: '149',
+                proPer: 'por mes',
+                proDesc: 'Para empresas en crecimiento',
+                proCTA: 'Comenzar',
+                enterpriseTitle: 'Empresa',
+                enterprisePrice: 'Personalizado',
+                enterprisePer: 'precio',
+                enterpriseDesc: 'Para grandes organizaciones',
+                enterpriseCTA: 'Contactar ventas',
+                feature1: 'Programación básica',
+                feature2: 'Hasta 10 usuarios',
+                feature3: 'Soporte por correo',
+                feature4: 'Acceso a app móvil',
+                proFeature1: 'Programación avanzada',
+                proFeature2: 'Hasta 50 usuarios',
+                proFeature3: 'Soporte prioritario',
+                proFeature4: 'Panel de análisis',
+                proFeature5: 'Acceso API',
+                enterpriseFeature1: 'Programación personalizada',
+                enterpriseFeature2: 'Usuarios ilimitados',
+                enterpriseFeature3: 'Soporte 24/7',
+                enterpriseFeature4: 'Análisis avanzado',
+                enterpriseFeature5: 'Integraciones personalizadas',
+                enterpriseFeature6: 'Gerente de cuenta dedicado',
+                faqTitle: 'Preguntas frecuentes',
+                faqQ1: '¿Cómo funciona la prueba gratuita?',
+                faqA1: 'Obtiene 14 días de acceso completo a todas las funciones. No se requiere tarjeta de crédito.',
+                faqQ2: '¿Puedo cambiar mi plan más tarde?',
+                faqA2: 'Sí, puede actualizar o degradar en cualquier momento.',
+                faqQ3: '¿Qué métodos de pago aceptan?',
+                faqA3: 'Aceptamos todas las principales tarjetas de crédito y transferencias bancarias.',
+                faqQ4: '¿Están seguros mis datos?',
+                faqA4: 'Sí, utilizamos seguridad y cifrado de nivel empresarial.',
+                ctaTitle: '¿Listo para comenzar?',
+                ctaSubtitle: 'Únase a miles de empresas que ya usan CleanAI',
+                ctaCTA: 'Solicitar demo',
+                footerTagline: 'Gestión de limpieza impulsada por IA',
+                footerProduct: 'Producto',
+                footerFeatures: 'Características',
+                footerPricing: 'Precios',
+                footerCompany: 'Empresa',
+                footerAbout: 'Acerca de',
+                footerSecurity: 'Seguridad',
+                footerLegal: 'Legal',
+                footerPrivacy: 'Privacidad',
+                footerTerms: 'Términos',
+                footerImprint: 'Aviso legal',
+                footerChangeLang: 'Cambiar idioma',
+                footerCopyright: '© 2025 CleanAI. Todos los derechos reservados.',
+                demoModalTitle: 'Solicitar demo',
+                demoNameLabel: 'Nombre *',
+                demoEmailLabel: 'Correo *',
+                demoCompanyLabel: 'Empresa *',
+                demoPhoneLabel: 'Teléfono',
+                demoMessageLabel: 'Mensaje',
+                demoSubmit: 'Enviar solicitud',
+                demoSuccess: '¡Gracias! Nos pondremos en contacto pronto.',
+                aiTitle: 'Asistente IA',
+                aiWelcome: '¡Hola! ¿Cómo puedo ayudarte hoy?',
+                aiError: 'Lo siento, algo salió mal. Por favor, inténtalo de nuevo.',
+                aiResetConfirm: '¿Iniciar nueva conversación?'
+            }
+        };
+
+        // ========== STATE ==========
+        let LANG = 'en';
+        let PAGE = 'home';
+        let AI_CONVERSATION = [];
+        let AI_PENDING = false;
+        let BOOKING_STATE = {};
+
+        // ========== LANGUAGE MANAGEMENT ==========
+        function getUrlLang() {
+            const params = new URLSearchParams(window.location.search);
+            const lang = params.get('lang');
+            return (lang && T[lang]) ? lang : null;
+        }
+
+        function selectLanguage(lang) {
+            try {
+                if (!T[lang]) lang = 'en';
+                
+                const rememberCheckbox = document.getElementById('rememberLang');
+                const remember = rememberCheckbox ? rememberCheckbox.checked : true;
+                
+                if (remember) {
+                    localStorage.setItem('lang', lang);
+                } else {
+                    sessionStorage.setItem('lang', lang);
+                }
+                
+                applyLanguage(lang);
+                hideLangGate();
+            } catch (e) {
+                console.error('Language selection error:', e);
+                applyLanguage('en');
+                hideLangGate();
+            }
+        }
+
+        function applyLanguage(lang) {
+            try {
+                if (!T[lang]) lang = 'en';
+                LANG = lang;
+                document.documentElement.lang = lang;
+                translatePage();
+            } catch (e) {
+                console.error('Apply language error:', e);
+            }
+        }
+
+        function translatePage() {
+            try {
+                const trans = T[LANG];
+                Object.keys(trans).forEach(key => {
+                    const el = document.getElementById(key);
+                    if (el) {
+                        if (el.tagName === 'INPUT' && el.type === 'button') {
+                            el.value = trans[key];
+                        } else {
+                            el.textContent = trans[key];
+                        }
+                    }
+                });
+                renderPage(PAGE);
+            } catch (e) {
+                console.error('Translation error:', e);
+            }
+        }
+
+        function changeLanguage() {
+            try {
+                sessionStorage.removeItem('lang');
+                localStorage.removeItem('lang');
+                showLangGate();
+            } catch (e) {
+                console.error('Change language error:', e);
+            }
+        }
+
+        function showLangGate() {
+            try {
+                const gate = document.getElementById('langGate');
+                const site = document.getElementById('site');
+                if (gate) gate.classList.remove('hidden');
+                if (site) site.classList.add('hidden');
+                
+                // Update gate translations
+                const trans = T[LANG] || T['en'];
+                const titleEl = document.getElementById('langGateTitle');
+                const subtitleEl = document.getElementById('langGateSubtitle');
+                const rememberEl = document.getElementById('rememberLangLabel');
+                if (titleEl) titleEl.textContent = trans.langGateTitle;
+                if (subtitleEl) subtitleEl.textContent = trans.langGateSubtitle;
+                if (rememberEl) rememberEl.textContent = trans.rememberLangLabel;
+                
+                // Focus first button
+                setTimeout(() => {
+                    const firstBtn = gate.querySelector('button');
+                    if (firstBtn) firstBtn.focus();
+                }, 100);
+            } catch (e) {
+                console.error('Show lang gate error:', e);
+            }
+        }
+
+        function hideLangGate() {
+            try {
+                const gate = document.getElementById('langGate');
+                const site = document.getElementById('site');
+                if (gate) gate.classList.add('hidden');
+                if (site) site.classList.remove('hidden');
+            } catch (e) {
+                console.error('Hide lang gate error:', e);
+            }
+        }
+
+        // ========== ROUTING ==========
+        function navigate(page) {
+            try {
+                if (!page || typeof page !== 'string') page = 'home';
+                page = sanitizeRoute(page);
+                window.location.hash = page;
+            } catch (e) {
+                console.error('Navigation error:', e);
+                window.location.hash = 'home';
+            }
+        }
+
+        function sanitizeRoute(route) {
+            const validRoutes = ['home', 'pricing', 'features', 'booking'];
+            route = String(route).toLowerCase().replace(/[^a-z0-9-]/g, '');
+            return validRoutes.includes(route) ? route : 'home';
+        }
+
+        function handleHashChange() {
+            try {
+                let page = window.location.hash.slice(1) || 'home';
+                page = sanitizeRoute(page);
+                
+                if (page !== PAGE) {
+                    PAGE = page;
+                    renderPage(page);
+                    updateNav();
+                    window.scrollTo(0, 0);
+                }
+            } catch (e) {
+                console.error('Hash change error:', e);
+                window.location.hash = 'home';
+            }
+        }
+
+        function updateNav() {
+            try {
+                ['navHome', 'navPricing', 'navFeatures'].forEach(id => {
+                    const el = document.getElementById(id);
+                    if (el) el.classList.remove('nav-active');
+                });
+                
+                const activeNav = document.getElementById('nav' + PAGE.charAt(0).toUpperCase() + PAGE.slice(1));
+                if (activeNav) activeNav.classList.add('nav-active');
+            } catch (e) {
+                console.error('Update nav error:', e);
+            }
+        }
+
+        // ========== PAGE RENDERING ==========
+        function renderPage(page) {
+            try {
+                const content = document.getElementById('content');
+                if (!content) return;
+                
+                const trans = T[LANG];
+                let html = '';
+                
+                switch(page) {
+                    case 'home':
+                        html = renderHomePage(trans);
+                        break;
+                    case 'pricing':
+                        html = renderPricingPage(trans);
+                        break;
+                    case 'features':
+                        html = renderFeaturesPage(trans);
+                        break;
+                    case 'booking':
+                        html = renderBookingPage(trans);
+                        break;
+                    default:
+                        html = renderHomePage(trans);
+                }
+                
+                content.innerHTML = '';
+                const div = document.createElement('div');
+                div.innerHTML = html;
+                content.appendChild(div);
+            } catch (e) {
+                console.error('Render page error:', e);
+            }
+        }
+
+        function renderHomePage(t) {
+            return `
+                <section class="max-w-7xl mx-auto px-6 py-32">
+                    <div class="text-center animate">
+                        <h1 class="text-6xl md:text-7xl font-light text-white mb-6">${escapeHtml(t.heroTitle)}</h1>
+                        <p class="text-xl text-muted font-light mb-12 max-w-3xl mx-auto">${escapeHtml(t.heroSubtitle)}</p>
+                        <div class="flex gap-4 justify-center flex-wrap">
+                            <button onclick="openDemoModal()" class="btn-primary px-8 py-3 text-base font-medium">${escapeHtml(t.heroCTA)}</button>
+                            <button onclick="navigate('features')" class="btn-secondary px-8 py-3 text-base font-medium">${escapeHtml(t.heroSecondary)}</button>
+                        </div>
+                    </div>
+                </section>
+
+                <section class="max-w-7xl mx-auto px-6 py-20">
+                    <div class="text-center mb-16">
+                        <h2 class="text-4xl font-light text-white mb-4">${escapeHtml(t.featuresTitle)}</h2>
+                        <p class="text-lg text-muted font-light">${escapeHtml(t.featuresSubtitle)}</p>
+                    </div>
+                    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+                        ${renderFeatureCard(t.feature1Title, t.feature1Desc)}
+                        ${renderFeatureCard(t.feature2Title, t.feature2Desc)}
+                        ${renderFeatureCard(t.feature3Title, t.feature3Desc)}
+                        ${renderFeatureCard(t.feature4Title, t.feature4Desc)}
+                    </div>
+                </section>
+
+                <section class="max-w-7xl mx-auto px-6 py-20">
+                    <div class="glass-card p-12 text-center">
+                        <h2 class="text-4xl font-light text-white mb-4">${escapeHtml(t.ctaTitle)}</h2>
+                        <p class="text-lg text-muted font-light mb-8">${escapeHtml(t.ctaSubtitle)}</p>
+                        <button onclick="openDemoModal()" class="btn-primary px-8 py-3 text-base font-medium">${escapeHtml(t.ctaCTA)}</button>
+                    </div>
+                </section>
+            `;
+        }
+
+        function renderFeatureCard(title, desc) {
+            return `
+                <div class="glass-card p-8 hover:bg-[rgba(255,255,255,0.02)] transition">
+                    <h3 class="text-xl font-medium text-white mb-3">${escapeHtml(title)}</h3>
+                    <p class="text-sm text-muted font-light">${escapeHtml(desc)}</p>
+                </div>
+            `;
+        }
+
+        function renderPricingPage(t) {
+            return `
+                <section class="max-w-7xl mx-auto px-6 py-20">
+                    <div class="text-center mb-16">
+                        <h1 class="text-5xl font-light text-white mb-4">${escapeHtml(t.pricingTitle)}</h1>
+                        <p class="text-lg text-muted font-light">${escapeHtml(t.pricingSubtitle)}</p>
+                    </div>
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+                        ${renderPricingCard(t.starterTitle, t.starterPrice, t.starterPer, t.starterDesc, t.starterCTA, [t.feature1, t.feature2, t.feature3, t.feature4])}
+                        ${renderPricingCard(t.proTitle, t.proPrice, t.proPer, t.proDesc, t.proCTA, [t.proFeature1, t.proFeature2, t.proFeature3, t.proFeature4, t.proFeature5], true)}
+                        ${renderPricingCard(t.enterpriseTitle, t.enterprisePrice, t.enterprisePer, t.enterpriseDesc, t.enterpriseCTA, [t.enterpriseFeature1, t.enterpriseFeature2, t.enterpriseFeature3, t.enterpriseFeature4, t.enterpriseFeature5, t.enterpriseFeature6])}
+                    </div>
+                </section>
+
+                <section class="max-w-4xl mx-auto px-6 py-20">
+                    <h2 class="text-3xl font-light text-white mb-8 text-center">${escapeHtml(t.faqTitle)}</h2>
+                    <div class="space-y-4">
+                        ${renderFaqItem(t.faqQ1, t.faqA1, 0)}
+                        ${renderFaqItem(t.faqQ2, t.faqA2, 1)}
+                        ${renderFaqItem(t.faqQ3, t.faqA3, 2)}
+                        ${renderFaqItem(t.faqQ4, t.faqA4, 3)}
+                    </div>
+                </section>
+            `;
+        }
+
+        function renderPricingCard(title, price, per, desc, cta, features, highlight = false) {
+            const highlightClass = highlight ? 'border-white/30' : '';
+            return `
+                <div class="glass-card p-8 ${highlightClass}">
+                    <h3 class="text-2xl font-medium text-white mb-2">${escapeHtml(title)}</h3>
+                    <div class="mb-4">
+                        <span class="text-5xl font-light text-white">${escapeHtml(price)}</span>
+                        <span class="text-sm text-muted ml-2">${escapeHtml(per)}</span>
+                    </div>
+                    <p class="text-sm text-muted mb-6">${escapeHtml(desc)}</p>
+                    <button onclick="openDemoModal()" class="btn-primary w-full px-4 py-2.5 text-sm font-medium mb-6">${escapeHtml(cta)}</button>
+                    <ul class="space-y-3">
+                        ${features.map(f => `<li class="text-sm text-muted font-light flex items-center gap-2"><span class="text-white">✓</span>${escapeHtml(f)}</li>`).join('')}
+                    </ul>
+                </div>
+            `;
+        }
+
+        function renderFaqItem(q, a, idx) {
+            return `
+                <div class="faq-item surface-card p-6">
+                    <button onclick="toggleFaq(${idx})" class="w-full text-left flex justify-between items-center">
+                        <span class="text-base font-medium text-white">${escapeHtml(q)}</span>
+                        <span class="text-white text-xl faq-icon">+</span>
+                    </button>
+                    <div class="faq-answer mt-4">
+                        <p class="text-sm text-muted font-light">${escapeHtml(a)}</p>
+                    </div>
+                </div>
+            `;
+        }
+
+        function renderFeaturesPage(t) {
+            return `
+                <section class="max-w-7xl mx-auto px-6 py-20">
+                    <div class="text-center mb-16">
+                        <h1 class="text-5xl font-light text-white mb-4">${escapeHtml(t.featuresTitle)}</h1>
+                        <p class="text-lg text-muted font-light">${escapeHtml(t.featuresSubtitle)}</p>
+                    </div>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                        ${renderFeatureDetailCard(t.feature1Title, t.feature1Desc)}
+                        ${renderFeatureDetailCard(t.feature2Title, t.feature2Desc)}
+                        ${renderFeatureDetailCard(t.feature3Title, t.feature3Desc)}
+                        ${renderFeatureDetailCard(t.feature4Title, t.feature4Desc)}
+                    </div>
+                </section>
+            `;
+        }
+
+        function renderFeatureDetailCard(title, desc) {
+            return `
+                <div class="glass-card p-10">
+                    <h3 class="text-2xl font-medium text-white mb-4">${escapeHtml(title)}</h3>
+                    <p class="text-base text-muted font-light">${escapeHtml(desc)}</p>
+                </div>
+            `;
+        }
+
+        function renderBookingPage(t) {
+            return `
+                <section class="max-w-2xl mx-auto px-6 py-20">
+                    <h1 class="text-4xl font-light text-white mb-8 text-center">Book a Cleaning</h1>
+                    <div class="glass-card p-8">
+                        <p class="text-center text-muted">Booking form coming soon...</p>
+                    </div>
+                </section>
+            `;
+        }
+
+        function toggleFaq(idx) {
+            try {
+                const items = document.querySelectorAll('.faq-item');
+                if (items[idx]) {
+                    items[idx].classList.toggle('open');
+                    const icon = items[idx].querySelector('.faq-icon');
+                    if (icon) {
+                        icon.textContent = items[idx].classList.contains('open') ? '−' : '+';
+                    }
+                }
+            } catch (e) {
+                console.error('Toggle FAQ error:', e);
+            }
+        }
+
+        // ========== MODAL MANAGEMENT ==========
+        function openDemoModal() {
+            try {
+                const modal = document.getElementById('demoModal');
+                if (modal) {
+                    modal.classList.add('active');
+                    setTimeout(() => {
+                        const firstInput = document.getElementById('demoName');
+                        if (firstInput) firstInput.focus();
+                    }, 100);
+                }
+            } catch (e) {
+                console.error('Open modal error:', e);
+            }
+        }
+
+        function closeDemoModal() {
+            try {
+                const modal = document.getElementById('demoModal');
+                if (modal) modal.classList.remove('active');
+                
+                // Clear form
+                const form = document.getElementById('demoForm');
+                if (form) form.reset();
+                
+                // Clear errors
+                ['demoNameError', 'demoEmailError', 'demoCompanyError'].forEach(id => {
+                    const el = document.getElementById(id);
+                    if (el) el.textContent = '';
+                });
+                
+                const success = document.getElementById('demoSuccess');
+                if (success) success.classList.add('hidden');
+            } catch (e) {
+                console.error('Close modal error:', e);
+            }
+        }
+
+        function submitDemo(e) {
+            e.preventDefault();
+            
+            try {
+                // Clear previous errors
+                ['demoNameError', 'demoEmailError', 'demoCompanyError'].forEach(id => {
+                    const el = document.getElementById(id);
+                    if (el) el.textContent = '';
+                });
+                
+                const name = document.getElementById('demoName').value.trim();
+                const email = document.getElementById('demoEmail').value.trim();
+                const company = document.getElementById('demoCompany').value.trim();
+                
+                // Basic validation
+                let hasError = false;
+                if (!name) {
+                    document.getElementById('demoNameError').textContent = 'Name is required';
+                    hasError = true;
+                }
+                if (!email || !email.includes('@')) {
+                    document.getElementById('demoEmailError').textContent = 'Valid email is required';
+                    hasError = true;
+                }
+                if (!company) {
+                    document.getElementById('demoCompanyError').textContent = 'Company is required';
+                    hasError = true;
+                }
+                
+                if (hasError) return;
+                
+                // Show success
+                const success = document.getElementById('demoSuccess');
+                if (success) {
+                    success.textContent = T[LANG].demoSuccess;
+                    success.classList.remove('hidden');
+                }
+                
+                // Close after delay
+                setTimeout(() => {
+                    closeDemoModal();
+                }, 2000);
+                
+            } catch (e) {
+                console.error('Submit demo error:', e);
+            }
+        }
+
+        // ========== AI WIDGET ==========
+        let abortController = null;
+
+        function aiToggle() {
+            try {
+                const widget = document.getElementById('ai');
+                if (!widget) return;
+                
+                if (widget.classList.contains('hidden')) {
+                    widget.classList.remove('hidden');
+                    if (AI_CONVERSATION.length === 0) {
+                        aiWelcome();
+                    }
+                    setTimeout(() => {
+                        const input = document.getElementById('inp');
+                        if (input) input.focus();
+                    }, 100);
+                } else {
+                    widget.classList.add('hidden');
+                }
+            } catch (e) {
+                console.error('AI toggle error:', e);
+            }
+        }
+
+        function aiWelcome() {
+            try {
+                const welcomeMsg = T[LANG].aiWelcome;
+                addAiMessage(welcomeMsg);
+                AI_CONVERSATION.push({ role: 'assistant', content: welcomeMsg });
+                
+                // Set initial quick actions
+                setQuickActions([
+                    { text: 'Book cleaning', val: 'book' },
+                    { text: 'Pricing info', val: 'pricing' },
+                    { text: 'Features', val: 'features' }
+                ]);
+            } catch (e) {
+                console.error('AI welcome error:', e);
+            }
+        }
+
+        function aiReset() {
+            try {
+                if (confirm(T[LANG].aiResetConfirm)) {
+                    AI_CONVERSATION = [];
+                    BOOKING_STATE = {};
+                    const msgs = document.getElementById('msgs');
+                    if (msgs) msgs.innerHTML = '';
+                    const quick = document.getElementById('quick');
+                    if (quick) quick.innerHTML = '';
+                    aiWelcome();
+                }
+            } catch (e) {
+                console.error('AI reset error:', e);
+            }
+        }
+
+        async function send() {
+            try {
+                const input = document.getElementById('inp');
+                const sendBtn = document.getElementById('sendBtn');
+                if (!input || !sendBtn) return;
+                
+                const msg = input.value.trim();
+                if (!msg || AI_PENDING) return;
+                
+                input.value = '';
+                addUserMessage(msg);
+                AI_CONVERSATION.push({ role: 'user', content: msg });
+                
+                // Show typing indicator and disable send
+                AI_PENDING = true;
+                sendBtn.disabled = true;
+                addTypingIndicator();
+                
+                // Build context
+                const context = buildAiContext();
+                
+                // Cancel previous request if any
+                if (abortController) {
+                    abortController.abort();
+                }
+                abortController = new AbortController();
+                
+                try {
+                    const response = await fetch('/api/ai/chat', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({
+                            tenantId: 'demo',
+                            locale: LANG,
+                            channel: 'web',
+                            messages: AI_CONVERSATION,
+                            context: context
+                        }),
+                        signal: abortController.signal
+                    });
+                    
+                    removeTypingIndicator();
+                    
+                    if (!response.ok) {
+                        throw new Error('Network response was not ok');
+                    }
+                    
+                    const data = await response.json();
+                    handleAiResponse(data);
+                    
+                } catch (error) {
+                    removeTypingIndicator();
+                    if (error.name === 'AbortError') {
+                        console.log('Request cancelled');
+                    } else {
+                        console.error('AI request error:', error);
+                        addAiMessage(T[LANG].aiError);
+                        AI_CONVERSATION.push({ role: 'assistant', content: T[LANG].aiError });
+                    }
+                } finally {
+                    AI_PENDING = false;
+                    sendBtn.disabled = false;
+                    abortController = null;
+                }
+                
+            } catch (e) {
+                console.error('Send error:', e);
+                AI_PENDING = false;
+                const sendBtn = document.getElementById('sendBtn');
+                if (sendBtn) sendBtn.disabled = false;
+            }
+        }
+
+        function buildAiContext() {
+            try {
+                return {
+                    currentRoute: PAGE,
+                    currentUrl: window.location.href,
+                    bookingState: BOOKING_STATE,
+                    pageSummary: getPageSummary()
+                };
+            } catch (e) {
+                console.error('Build context error:', e);
+                return {};
+            }
+        }
+
+        function getPageSummary() {
+            try {
+                const summaries = {
+                    'home': 'User is on the home page viewing features and CTA',
+                    'pricing': 'User is viewing pricing plans',
+                    'features': 'User is viewing detailed feature information',
+                    'booking': 'User is on the booking page'
+                };
+                return summaries[PAGE] || 'User is browsing the site';
+            } catch (e) {
+                return '';
+            }
+        }
+
+        function handleAiResponse(data) {
+            try {
+                if (!data) return;
+                
+                if (data.assistantMessage) {
+                    addAiMessage(data.assistantMessage);
+                    AI_CONVERSATION.push({ role: 'assistant', content: data.assistantMessage });
+                }
+                
+                if (data.cards && data.cards.length > 0) {
+                    data.cards.forEach(card => {
+                        if (card.type === 'confirm') {
+                            addConfirmCard(card);
+                        }
+                    });
+                }
+                
+                if (data.quickActions && data.quickActions.length > 0) {
+                    setQuickActions(data.quickActions);
+                }
+                
+                if (data.nav) {
+                    navigate(data.nav);
+                }
+            } catch (e) {
+                console.error('Handle AI response error:', e);
+            }
+        }
+
+        function addTypingIndicator() {
+            try {
+                const msgs = document.getElementById('msgs');
+                if (!msgs) return;
+                
+                const div = document.createElement('div');
+                div.className = 'flex gap-3';
+                div.id = 'typing-indicator';
+                
+                const avatar = document.createElement('div');
+                avatar.className = 'w-8 h-8 bg-white/10 flex items-center justify-center text-white text-xs';
+                avatar.textContent = 'AI';
+                avatar.setAttribute('aria-hidden', 'true');
+                
+                const bubble = document.createElement('div');
+                bubble.className = 'bg-[#363636] border border-white/10 px-4 py-3';
+                
+                const indicator = document.createElement('div');
+                indicator.className = 'typing-indicator';
+                indicator.innerHTML = '<div class="typing-dot"></div><div class="typing-dot"></div><div class="typing-dot"></div>';
+                
+                bubble.appendChild(indicator);
+                div.appendChild(avatar);
+                div.appendChild(bubble);
+                msgs.appendChild(div);
+                msgs.scrollTop = msgs.scrollHeight;
+            } catch (e) {
+                console.error('Add typing indicator error:', e);
+            }
+        }
+
+        function removeTypingIndicator() {
+            try {
+                const indicator = document.getElementById('typing-indicator');
+                if (indicator) indicator.remove();
+            } catch (e) {
+                console.error('Remove typing indicator error:', e);
+            }
+        }
+
+        function addUserMessage(text) {
+            try {
+                const msgs = document.getElementById('msgs');
+                if (!msgs) return;
+                
+                const div = document.createElement('div');
+                div.className = 'flex gap-3 justify-end';
+                
+                const bubble = document.createElement('div');
+                bubble.className = 'bg-white text-[#282828] px-4 py-3 max-w-[75%]';
+                
+                const p = document.createElement('p');
+                p.className = 'text-sm font-light';
+                p.textContent = text;
+                
+                bubble.appendChild(p);
+                
+                const avatar = document.createElement('div');
+                avatar.className = 'w-8 h-8 bg-white/20 flex items-center justify-center text-white text-xs';
+                avatar.textContent = 'U';
+                avatar.setAttribute('aria-hidden', 'true');
+                
+                div.appendChild(bubble);
+                div.appendChild(avatar);
+                msgs.appendChild(div);
+                msgs.scrollTop = msgs.scrollHeight;
+            } catch (e) {
+                console.error('Add user message error:', e);
+            }
+        }
+
+        function addAiMessage(text) {
+            try {
+                const msgs = document.getElementById('msgs');
+                if (!msgs) return;
+                
+                const div = document.createElement('div');
+                div.className = 'flex gap-3';
+                
+                const avatar = document.createElement('div');
+                avatar.className = 'w-8 h-8 bg-white/10 flex items-center justify-center text-white text-xs';
+                avatar.textContent = 'AI';
+                avatar.setAttribute('aria-hidden', 'true');
+                
+                const bubble = document.createElement('div');
+                bubble.className = 'bg-[#363636] border border-white/10 px-4 py-3 max-w-[75%]';
+                
+                const p = document.createElement('p');
+                p.className = 'text-sm font-light text-white';
+                p.textContent = text;
+                
+                bubble.appendChild(p);
+                div.appendChild(avatar);
+                div.appendChild(bubble);
+                msgs.appendChild(div);
+                msgs.scrollTop = msgs.scrollHeight;
+            } catch (e) {
+                console.error('Add AI message error:', e);
+            }
+        }
+
+        function addConfirmCard(card) {
+            try {
+                const msgs = document.getElementById('msgs');
+                if (!msgs) return;
+                
+                const wrapper = document.createElement('div');
+                wrapper.className = 'flex gap-3';
+                
+                const avatar = document.createElement('div');
+                avatar.className = 'w-8 h-8 bg-white/10 flex items-center justify-center text-white text-xs';
+                avatar.textContent = 'AI';
+                avatar.setAttribute('aria-hidden', 'true');
+                
+                const confirmCard = document.createElement('div');
+                confirmCard.className = 'confirm-card max-w-[75%]';
+                
+                const title = document.createElement('h4');
+                title.className = 'text-base font-medium text-white mb-4';
+                title.textContent = card.title || 'Confirm';
+                confirmCard.appendChild(title);
+                
+                if (card.fields && card.fields.length > 0) {
+                    const fields = document.createElement('div');
+                    fields.className = 'mb-4 space-y-2';
+                    card.fields.forEach(f => {
+                        const field = document.createElement('div');
+                        field.className = 'text-sm text-muted';
+                        
+                        const label = document.createElement('span');
+                        label.className = 'font-medium';
+                        label.textContent = (f.label || '') + ': ';
+                        
+                        const value = document.createElement('span');
+                        value.textContent = f.value || '';
+                        
+                        field.appendChild(label);
+                        field.appendChild(value);
+                        fields.appendChild(field);
+                    });
+                    confirmCard.appendChild(fields);
+                }
+                
+                const actions = document.createElement('div');
+                actions.className = 'flex gap-3';
+                
+                const primaryBtn = document.createElement('button');
+                primaryBtn.className = 'btn-primary px-4 py-2 text-sm font-medium';
+                primaryBtn.textContent = card.primaryCta || 'Confirm';
+                primaryBtn.onclick = () => {
+                    const input = document.getElementById('inp');
+                    if (input) {
+                        input.value = card.primaryCta || 'confirm';
+                        send();
+                    }
+                };
+                
+                const secondaryBtn = document.createElement('button');
+                secondaryBtn.className = 'btn-secondary px-4 py-2 text-sm font-medium';
+                secondaryBtn.textContent = card.secondaryCta || 'Cancel';
+                secondaryBtn.onclick = () => {
+                    const input = document.getElementById('inp');
+                    if (input) {
+                        input.value = card.secondaryCta || 'cancel';
+                        send();
+                    }
+                };
+                
+                actions.appendChild(primaryBtn);
+                actions.appendChild(secondaryBtn);
+                confirmCard.appendChild(actions);
+                
+                wrapper.appendChild(avatar);
+                wrapper.appendChild(confirmCard);
+                msgs.appendChild(wrapper);
+                msgs.scrollTop = msgs.scrollHeight;
+            } catch (e) {
+                console.error('Add confirm card error:', e);
+            }
+        }
+
+        function setQuickActions(actions) {
+            try {
+                const quick = document.getElementById('quick');
+                if (!quick) return;
+                
+                quick.innerHTML = '';
+                if (!actions || actions.length === 0) return;
+                
+                actions.forEach(a => {
+                    const btn = document.createElement('button');
+                    btn.className = 'text-xs bg-white/5 border border-white/10 px-3 py-2 hover:bg-white/10 transition font-light text-white';
+                    btn.style.minHeight = '44px';
+                    btn.textContent = a.text || '';
+                    btn.onclick = () => {
+                        const input = document.getElementById('inp');
+                        if (input) {
+                            if (a.val) {
+                                input.value = a.val;
+                            } else {
+                                input.value = a.text;
+                            }
+                            send();
+                        }
+                    };
+                    quick.appendChild(btn);
+                });
+            } catch (e) {
+                console.error('Set quick actions error:', e);
+            }
+        }
+
+        // ========== UTILITY ==========
+        function escapeHtml(unsafe) {
+            try {
+                if (typeof unsafe !== 'string') return '';
+                return unsafe
+                    .replace(/&/g, "&amp;")
+                    .replace(/</g, "&lt;")
+                    .replace(/>/g, "&gt;")
+                    .replace(/"/g, "&quot;")
+                    .replace(/'/g, "&#039;");
+            } catch (e) {
+                return '';
+            }
+        }
+
+        // ========== INITIALIZATION ==========
+        window.addEventListener('hashchange', handleHashChange);
+        
+        window.addEventListener('load', () => {
+            try {
+                // Check for URL language override
+                const urlLang = getUrlLang();
+                if (urlLang) {
+                    sessionStorage.setItem('lang', urlLang);
+                    applyLanguage(urlLang);
+                    hideLangGate();
+                    handleHashChange();
+                    return;
+                }
+                
+                // Check for saved language preference
+                const savedLang = localStorage.getItem('lang') || sessionStorage.getItem('lang');
+                if (savedLang && T[savedLang]) {
+                    applyLanguage(savedLang);
+                    hideLangGate();
+                    handleHashChange();
+                } else {
+                    showLangGate();
+                }
+            } catch (e) {
+                console.error('Initialization error:', e);
+                applyLanguage('en');
+                hideLangGate();
+                handleHashChange();
+            }
+        });
+        
+        // Keyboard shortcuts
+        document.addEventListener('keydown', e => {
+            try {
+                if (e.key === 'Escape') {
+                    const widget = document.getElementById('ai');
+                    const modal = document.getElementById('demoModal');
+                    const gate = document.getElementById('langGate');
+                    
+                    if (widget && !widget.classList.contains('hidden')) {
+                        aiToggle();
+                    } else if (modal && modal.classList.contains('active')) {
+                        closeDemoModal();
+                    } else if (gate && !gate.classList.contains('hidden')) {
+                        // Allow ESC to close language gate if already seen once
+                        const hasSeenGate = localStorage.getItem('lang') || sessionStorage.getItem('lang');
+                        if (hasSeenGate) {
+                            hideLangGate();
+                        }
+                    }
+                }
+            } catch (e) {
+                console.error('Keyboard event error:', e);
+            }
+        });
+    </script>
+</body>
+</html>
